@@ -54,8 +54,8 @@ function aiSeed(D,now){
     a.ver=curVer(a).v;return a;
   });
 }
-/* Sample data for the client platform and AI governance, added to the generated data set. */
-function extendData(D,now){saasSeed(D,now);aiSeed(D,now)}
+/* Sample data for the client platform, AI governance and early warning, added to the generated data set. */
+function extendData(D,now){saasSeed(D,now);aiSeed(D,now);ewSeed(D,now)}
 
 /* ---------- view ---------- */
 function viewAI(){

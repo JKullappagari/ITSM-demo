@@ -331,7 +331,7 @@ function viewWalkthroughs(){
     <div class="wt-score" style="align-self:flex-end"><span><b>${dn.length}</b> of ${TOURS.length} walkthroughs completed</span><span class="wt-meter" aria-hidden="true"><i style="width:${(dn.length/TOURS.length*100).toFixed(0)}%"></i></span></div></div>
   ${TOUR_GROUPS.map(([g,d,ids])=>`<section class="section"><div class="grouph"><h2>${g}</h2><p>${d}</p></div><div class="cards">${ids.map(id=>{const w=TOURS.find(t=>t.id===id);const ok=dn.includes(id);
     return `<div class="card wt"><div class="meta"><span><b>${w.steps.length}</b> steps</span><span>about <b>${w.mins}</b> min</span>${ok?'<span class="pill st-done">Completed</span>':''}</div><h3>${esc(w.title)}</h3><p>${esc(w.story)}</p>
-    <div class="meta"><span>Role: <b>${esc(w.role)}</b></span></div><div class="kpis">${w.modules.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div>
+    <div class="meta"><span>Role: <b>${esc(w.role)}</b></span></div>${w.credit?`<div class="t-meta">${esc(w.credit)}</div>`:''}<div class="kpis">${w.modules.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div>
     ${cardChecklist(w,ok)}<div class="foot"><span></span><button class="btn primary" data-tourstart="${id}">${ok?'Run again':'Start walkthrough'}</button></div></div>`}).join('')}</div></section>`).join('')}
   <p class="muted" style="font-size:12px;max-width:80ch">Steps follow ITIL 4 practice guidance and the Knowledge-Centered Service (KCS) Solve Loop: capture, structure, reuse, improve.</p>`;
 }

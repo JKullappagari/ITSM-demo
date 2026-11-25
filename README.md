@@ -2,7 +2,7 @@
 
 **Live demo: https://jkullappagari.github.io/ITSM-demo/**
 
-**Audio guide: https://jkullappagari.github.io/ITSM-demo/audio.html**: a 27-minute spoken tour of every screen, narrated with the open-weight Kokoro text-to-speech model, to listen to before you open the tool. The page has a chapter list and a speed control; the MP3 on its own is at https://jkullappagari.github.io/ITSM-demo/meridian-audio-guide.mp3. The chapter times are in [audio-guide/chapters.md](audio-guide/chapters.md) and the narration text is in [audio-guide/script.md](audio-guide/script.md).
+**Audio guide: https://jkullappagari.github.io/ITSM-demo/audio.html**: a 31-minute spoken tour of every screen, narrated with the open-weight Kokoro text-to-speech model, to listen to before you open the tool. The page has a chapter list and a speed control; the MP3 on its own is at https://jkullappagari.github.io/ITSM-demo/meridian-audio-guide.mp3. The chapter times are in [audio-guide/chapters.md](audio-guide/chapters.md) and the narration text is in [audio-guide/script.md](audio-guide/script.md).
 
 An interactive demonstration of IT service management (ITSM) as it should work. It shows how incidents, problems, changes, requests, releases, knowledge, configuration and improvement fit together, how management reports come out of that work, and lets anyone practise real scenarios through guided walkthroughs.
 
@@ -13,7 +13,7 @@ Everything runs in the browser. There is no server and no database: sample data 
 | Area | What it demonstrates |
 | --- | --- |
 | Service Desk | Log and work incidents, major incidents, problems, changes, requests and releases. Impact × urgency priority, **live SLA countdowns** with a progress bar that turns amber at risk and red on breach, lifecycle steppers, linked records, replies to the caller, reassignment and escalation. **Known error lookup**: matching workarounds appear as you log an incident, and any open incident can search the KEDB and apply one |
-| Walkthroughs | 21 guided scenarios. A coach panel explains each step, highlights where to click and moves on once the step is done. Each scenario has a **step checklist** that ticks itself off as you work, in the coach panel and on its card |
+| Walkthroughs | 22 guided scenarios. A coach panel explains each step, highlights where to click and moves on once the step is done. Each scenario has a **step checklist** that ticks itself off as you work, in the coach panel and on its card |
 | Service catalogue | Requestable items with targets, approval rules and fulfilment tasks |
 | Problems & KEDB | Problem register, known error database, and trend detection that suggests problems from repeat incidents |
 | Changes & releases | Standard, normal and emergency paths compared. Standard changes are scheduled as soon as they are raised; normal changes get a **risk assessment** questionnaire and **CAB votes** before the decision. The CAB agenda, a 14-day change calendar and the release pipeline |
@@ -24,7 +24,8 @@ Everything runs in the browser. There is no server and no database: sample data 
 | AI governance | An **AI agent register** records the owner, autonomy, risk tier, model and version of every agent. A risk questionnaire sets the tier, ten governance controls gate approval, and going live needs a change record. A **kill switch** suspends an agent, and every model or prompt version is tied to its change record |
 | Improvement register | Continual improvement: value against effort, a lifecycle from idea to measured benefit, links back to post-incident reviews |
 | Processes | 17 practices with their stages, KPIs and how they connect |
-| Management reports | 16 report tabs, including **cost of downtime** with live counters, service levels, satisfaction, suppliers, continuity and improvement |
+| Management reports | 17 report tabs, including **cost of downtime** with live counters, service levels, satisfaction, suppliers, continuity and improvement |
+| Early warning | A report tab of **leading signals** of service quality degradation while the SLA still looks healthy: repeat incidents, time to resolve, workaround reuse and reopens, each against a simple visible rule. A flagged service opens a **governance review**: validate the signal, assess the business exposure, decide a proportionate response with an accountable owner, take the action, verify the outcome and keep the lesson as knowledge. The rules are an illustration on demo data, not a predictive model. Conceptual governance contribution: Otis Louis |
 | Activity log | A **live system log** along the bottom of the screen. Every action prints a timestamped line (`[14:32:10] CHANGE: CHG0007880 status changed to Implementing`), alongside background activity such as health checks, backups and discovery scans. Click it to see the history and open any record from it |
 
 ### How the modules affect each other
@@ -48,6 +49,7 @@ Actions in one module carry through to the others, the way they would in a real 
 | An AI agent's guardrails block an action | A critical alert appears in Event monitoring, with the agent as the configuration item |
 | A change to a live AI agent is implemented successfully | A new agent version is recorded under that change. Versions deployed without a change record are flagged on the register |
 | An AI agent is suspended with its kill switch | It can be resumed only on a version that has a change record |
+| Several leading signals move the wrong way on one service while its SLA is met | The Early warning report flags it. The review links the incidents, the known error in use, recent changes and past major incidents as evidence, and links the problem, change or improvement it decides on |
 
 The sidebar shows live counts for open P1/P2 incidents, changes awaiting CAB and open alerts. On the **Processes** page, pointing at a stage shows who owns it and which records are at that stage now, and highlights the other stages owned by the same role.
 
@@ -58,7 +60,7 @@ The sidebar shows live counts for open P1/P2 incidents, changes awaiting CAB and
 | Service desk | Major incident from alert to review · Payment gateway down: swarming · Event triage · SLA rescue · Unhappy customer · Self-service |
 | Requests and knowledge | New starter with approval and tasks · Knowledge article from a client reply · Laptop lifecycle from request to desk |
 | Problem, change and release | Problem to known error to fix · Normal change through CAB · Standard vs normal change · Standard change · Release with early life support · Capacity warning |
-| Management | Monthly service review · Log, prioritise and deliver an improvement |
+| Management | Monthly service review · Log, prioritise and deliver an improvement · SLA green, service degrading: act on early warning signals |
 | Client platform (SaaS) | Quarterly platform upgrade across six clients · Client change request: configuration or custom workflow? |
 | AI governance | Approve a new AI agent: from proposal to live · An AI agent misbehaves: kill switch, roll back, fix through change |
 
@@ -83,6 +85,7 @@ js/router.js               hash routing (#desk, #changes, #dashboard-costs, ...)
 js/views/*.js              one file per screen, plus costs.js (cost model) and dashboard.js (reports)
 js/views/platform.js       client platform: clients, quarterly upgrade rollout, client change requests
 js/views/ai.js             AI governance: agent register, risk tiers, controls, kill switch, versions
+js/views/signals.js        early warning: leading signals report and the governance review
 js/records.js              record drawer: create forms, detail view, lifecycle actions
 js/records-extras.js       request tasks, replies, assignment, KCS knowledge form, swarming
 js/records-depth.js        known error lookup, change risk assessment, CAB votes, CI incident history
@@ -155,6 +158,10 @@ Then run `npm test -- myscenario`.
 ## Sources
 
 The practice steps follow ITIL 4 guidance and the Consortium for Service Innovation's KCS (Knowledge-Centered Service) practices. Companies, people, suppliers, cost rates and figures in the sample data are fictional.
+
+## Credits
+
+The early warning report and its walkthrough illustrate a preventive governance approach. Conceptual governance contribution: **Otis Louis**. The rules in the demo are a simplified illustration of the idea, not a predictive model.
 
 ## Licence
 

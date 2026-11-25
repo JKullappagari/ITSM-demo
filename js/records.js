@@ -162,6 +162,7 @@ function openDetail(id){
   if(t.kind==='CSI')return openCSI(t);
   if(t.kind==='CLI')return openClient(t);
   if(t.kind==='AGT')return openAgent(t);
+  if(t.kind==='EWR')return openEW(t);
   const s=slaOf(t);
   const facts=[];
   facts.push(['Type',typeLabel(t)],['Service',t.service]);

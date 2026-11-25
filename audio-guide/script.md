@@ -2,11 +2,11 @@
 
 ## Welcome
 
-Welcome to this audio guide to the Meridian Service Desk. Meridian is a demonstration of I.T. service management, the way it should work in a real organisation. It shows how incidents, problems, changes, requests, releases, knowledge, configuration and improvement fit together, and how management reports come out of that everyday work. It also covers two situations many organisations face today: running software as a service for external clients, and governing AI agents.
+Welcome to this audio guide to the Meridian Service Desk. Meridian is a demonstration of I.T. service management, the way it should work in a real organisation. It shows how incidents, problems, changes, requests, releases, knowledge, configuration and improvement fit together, and how management reports come out of that everyday work. It also covers two situations many organisations face today: running software as a service for external clients, and governing AI agents. And it shows how to spot a service that is quietly getting worse while its service levels still look fine.
 
 This guide takes about half an hour. You do not need the screen in front of you. The idea is that you listen first, so that when you open the tool later, nothing comes as a surprise and you know where to look.
 
-The guide has fourteen parts. First, the layout of the screen. Then the Service Desk, the walkthroughs, the service catalogue, problems and the known error database, changes and releases, the knowledge base, event monitoring, the configuration database and assets, the client platform, AI governance, and improvement, processes and reports. It finishes with how the modules affect each other, and some tips for your first visit.
+The guide has fifteen parts. First, the layout of the screen. Then the Service Desk, the walkthroughs, the service catalogue, problems and the known error database, changes and releases, the knowledge base, event monitoring, the configuration database and assets, the client platform, AI governance, early warning, and improvement, processes and reports. It finishes with how the modules affect each other, and some tips for your first visit.
 
 ## The layout, and how to get there
 
@@ -38,7 +38,7 @@ For a major incident, the tool supports swarming. Instead of passing the ticket 
 
 ## Walkthroughs
 
-Walkthroughs are guided scenarios. They are the best way to learn the tool. There are twenty-one of them, in six groups.
+Walkthroughs are guided scenarios. They are the best way to learn the tool. There are twenty-two of them, in six groups.
 
 Service desk: a major incident from alert to review; payment gateway down, handled by swarming; event triage; S L A rescue; an unhappy customer; and self-service.
 
@@ -46,7 +46,7 @@ Requests and knowledge: a new starter with approval and tasks; a knowledge artic
 
 Problem, change and release: problem to known error to fix; a normal change through the change advisory board; standard versus normal change; a standard change; a release with early life support; and a capacity warning.
 
-Management: the monthly service review; and logging, prioritising and delivering an improvement.
+Management: the monthly service review; logging, prioritising and delivering an improvement; and acting on early warning signals while the S L A still looks green.
 
 Client platform: a quarterly platform upgrade across six clients; and a client change request, where you decide between a configuration change and a custom workflow.
 
@@ -148,13 +148,31 @@ Two ideas matter most. First, every version of an agent, every new prompt or mod
 
 In the demo, the password reset agent shows both. Its latest version was deployed without a change record, and it lost a safety check. The guardrails block it from resetting administrator accounts, and a critical alert appears in event monitoring. You suspend it, raise an incident, roll it back to the last approved version, resume it, and put the improved version through change properly.
 
+## Early warning
+
+Early warning is a tab in Management reports. It deals with a situation every service owner knows: the S L A report is green, yet the service is getting harder to keep running.
+
+The governance concept behind this part of the demo was contributed by Otis Louis. Most organisations already have incident, problem, change and known error management. The opportunity is to connect them, so that early signs of deterioration are recognised and acted on, before they become a disruption or an S L A breach.
+
+For each service, the tab compares the last four weeks with the four weeks before. It looks at four leading signals for the most worrying symptom on that service. Repeat incidents: the same fault coming back more often. Time to resolve: fixes taking longer. Workaround reuse: the desk applying the same known error workaround again and again, instead of a permanent fix. And reopened incidents: tickets closed, then opened again.
+
+Each signal has a simple rule that anyone can read and challenge. One signal on its own is common. When three or more move the wrong way together, while the S L A is still met, the service is flagged: S L A met, stability at risk. Please note that this is an illustration on demo data. It is not a predictive model, and a signal is a reason to look, not proof of a cause.
+
+In the demo, Trade Matching is flagged. Nearly all of its incidents met their S L A. But one fault, confirmations stuck in the matching retry queue, came back eight times instead of three. The average fix went from about two hours to more than three. The workaround was used every time, and two incidents were reopened.
+
+Click the service to open an early warning review. It follows a governance lifecycle: Flagged, Validated, Exposure assessed, Decision made, Action taken, Outcome verified, and Lesson kept.
+
+First, a person checks the evidence: the incidents, the known error in use, recent changes such as a matching engine upgrade three weeks earlier, and past major incidents. Correlation is not cause, so you either confirm a real pattern, or dismiss it as noise. Next, you assess the business exposure: the service tier, and what an outage would cost an hour. Then you decide on a proportionate response, and name an accountable owner. The options are to keep watching, raise a problem, raise a change, or log an improvement, and each one shows its trade-off. You take the action, and the review links to it.
+
+Later, you check whether it worked, by looking at the same four signals again. Finally, you keep the lesson as a knowledge article, so the next team facing the same pattern can decide faster. The point is to govern the conditions that produce the results, not only the results themselves.
+
 ## Improvement, processes and reports
 
 The improvement register supports continual improvement. Each idea is rated for value against effort, so you can see the quick wins. Improvements move through the stages Idea, Assessed, Approved, In progress and Done, ending with a measured benefit. They can link back to the post-incident review that prompted them.
 
 The Processes page describes seventeen I.T. service management practices, such as incident, problem, change, release and knowledge management. For each one it shows its stages, its key performance indicators, and how it connects to the others. Point at a stage and the tool shows who owns it, and which live records are at that stage right now. It also highlights the other stages owned by the same role.
 
-Management reports has sixteen tabs. Overview, incident, major incident, problem, change, release, request, service level, cost of downtime, satisfaction, knowledge, event, configuration and assets, supplier, continuity and capacity, and improvement. All of them are calculated from the records in the tool, so the work you do shows up in the reports.
+Management reports has seventeen tabs. Overview, incident, major incident, problem, change, release, request, service level, early warning, cost of downtime, satisfaction, knowledge, event, configuration and assets, supplier, continuity and capacity, and improvement. All of them are calculated from the records in the tool, so the work you do shows up in the reports.
 
 The cost of downtime tab is worth a look. It puts a money value on outages, with live counters that run while services are down.
 
@@ -178,6 +196,8 @@ If a new laptop is requested and approved, the fulfilment task allocates a real 
 
 If a client's custom workflow fails during upgrade testing, that client cannot sign off until a client change fixes it. And when any client change is implemented, it is added to the client's configuration register for the next upgrade.
 
+If several leading signals move the wrong way on one service while its S L A is met, the early warning report flags it. Its review links the evidence, and the problem, change or improvement it decides on.
+
 Finally, if an AI agent's guardrails block an action, a critical alert appears in event monitoring with the agent as the configuration item. A successful change on an agent records a new version under that change, and a suspended agent can only be resumed on a version that went through change.
 
 ## Tips for your first visit
@@ -190,7 +210,7 @@ Next, try Problem to known error to fix, and then Normal change through CAB. Tog
 
 Then try Laptop lifecycle from request to desk, to see the catalogue, approvals and the asset register working together.
 
-If you work with external clients, try Quarterly platform upgrade. And if your organisation is building AI agents, try An AI agent misbehaves. It shows in about six minutes why a kill switch and change control matter.
+If you work with external clients, try Quarterly platform upgrade. And if your organisation is building AI agents, try An AI agent misbehaves. It shows in about six minutes why a kill switch and change control matter. To see how a service can degrade while its S L A looks healthy, try S L A green, service degrading.
 
 After that, explore on your own. Keep an eye on the activity log at the bottom, and on the sidebar badges, to see the ripple effects as you work. Open Management reports at the end to see how your actions appear in the numbers.
 
