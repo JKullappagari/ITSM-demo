@@ -25,7 +25,7 @@ Everything runs in the browser. There is no server and no database: sample data 
 | Improvement register | Continual improvement: value against effort, a lifecycle from idea to measured benefit, links back to post-incident reviews |
 | Processes | 17 practices with their stages, KPIs and how they connect |
 | Management reports | 17 report tabs, including **cost of downtime** with live counters, service levels, satisfaction, suppliers, continuity and improvement |
-| Early warning | A report tab of **leading signals** of service quality degradation while the SLA still looks healthy: repeat incidents, time to resolve, workaround reuse and reopens, each against a simple visible rule. A flagged service opens a **governance review**: validate the signal, assess the business exposure, decide a proportionate response with an accountable owner, take the action, verify the outcome and keep the lesson as knowledge. The rules are an illustration on demo data, not a predictive model. Conceptual governance contribution: Otis Louis |
+| Early warning | A report tab of **leading signals** of service quality degradation while the SLA still looks healthy: repeat incidents, time to resolve, workaround reuse and reopens, each against a simple visible rule. A flagged service opens a **governance review**: validate the signal, assess the business exposure, decide a proportionate response with an accountable owner, take the action, review the outcome (an illustrative follow-up, not proof that the action worked) and keep the lesson as knowledge. The SLA target and the signal rules are separate thresholds. The rules are an illustration on demo data, not a predictive model. Conceptual governance contribution: Otis Louis |
 | Activity log | A **live system log** along the bottom of the screen. Every action prints a timestamped line (`[14:32:10] CHANGE: CHG0007880 status changed to Implementing`), alongside background activity such as health checks, backups and discovery scans. Click it to see the history and open any record from it |
 
 ### How the modules affect each other
@@ -161,7 +161,7 @@ The practice steps follow ITIL 4 guidance and the Consortium for Service Innovat
 
 ## Credits
 
-The early warning report and its walkthrough illustrate a preventive governance approach. Conceptual governance contribution: **Otis Louis**. The rules in the demo are a simplified illustration of the idea, not a predictive model.
+Conceptual governance contribution: **Otis Louis**, for the preventive governance approach demonstrated in the early warning walkthrough: recognising emerging deterioration, making accountable decisions and validating the response. Early warning metrics in general are common practice. The rules in the demo are a simplified illustration of the idea, not a predictive model.
 
 ## Licence
 

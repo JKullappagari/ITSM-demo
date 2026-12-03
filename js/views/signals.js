@@ -3,14 +3,18 @@
    Conceptual governance contribution: Otis Louis (preventive governance of emerging performance deterioration). */
 "use strict";
 const EW_CREDIT='Conceptual governance contribution: Otis Louis';
-const EW_IDEA='The preventive governance approach illustrated here: recognise early signs that a service is deteriorating, validate them, and decide on a proportionate, owned response before they become a disruption or an SLA breach.';
+const EW_IDEA='This refers to the preventive governance approach demonstrated here: recognising emerging deterioration, making accountable decisions and validating the response. Early warning metrics in general are common practice.';
+const EW_TWO='The SLA target and the signal rules are two different thresholds. A service can meet its SLA target while several signal rules are triggered.';
+/* Wording suggested by Otis Louis, so an improved metric is not mistaken for proof of causation. */
+const EW_AFTER='The illustrative follow-up shows improved conditions. In a real environment, further assessment would be required to establish whether the intervention contributed to that improvement.';
+const EW_WATCHED='Here the decision was to keep watching, so no intervention was made that could explain it.';
 const EW_WIN=28; // days in each comparison window
 const EW_RULES=[
   {k:'repeat',l:'Repeat incidents',s:'Repeats',d:'The same symptom on the same service, compared with the previous four weeks',rule:'Up by half or more, and at least 5'},
   {k:'mttr',l:'Time to resolve',s:'Time to fix',d:'Average time to resolve that symptom',rule:'Up by a quarter or more'},
   {k:'wa',l:'Workaround reuse',s:'Workaround',d:'How often the desk applied a known error workaround instead of a fix',rule:'Applied 5 or more times'},
   {k:'reopen',l:'Reopened incidents',s:'Reopens',d:'Incidents for that symptom that were closed, then reopened',rule:'2 or more'}];
-const EW_FLOW=['Flagged','Validated','Exposure assessed','Decision made','Action taken','Outcome verified','Lesson kept'];
+const EW_FLOW=['Flagged','Validated','Exposure assessed','Decision made','Action taken','Outcome reviewed','Lesson kept'];
 const EW_SHORT=['Flagged','Validated','Exposure','Decision','Action','Outcome','Lesson'];
 const EW_DECIDE=[
   ['watch','Keep watching','Costs nothing now. The risk is that the trend carries on and becomes a disruption. Set a date to look again.'],
@@ -67,7 +71,7 @@ function ewSymptom(svc,sym,now){
 }
 /* One row per service: its most worrying symptom, and whether the SLA still looks healthy. */
 function ewScan(now){
-  now=now||Date.now();
+  now=now||Date.now();(DB.ewr||[]).forEach(ewRename);
   return SVC.map(svc=>{
     const titles=[...new Set(ewIncs(svc,now-EW_WIN*DAY,now+1).map(t=>t.title))];
     const sy=titles.map(s=>ewSymptom(svc,s,now)).sort((a,b)=>b.n-a.n||b.cur.length-a.cur.length)[0]||ewSymptom(svc,'',now);
@@ -90,12 +94,12 @@ function dashEarly(){
   <section class="panel" id="ewTable"><div class="panel-head"><h2>Leading signals by service</h2><span class="muted">Last 4 weeks against the 4 weeks before · the most worrying symptom per service</span></div>
   <div class="tablewrap"><table><thead><tr><th>Service</th><th>SLA met</th><th>Symptom</th>${EW_RULES.map(r=>`<th class="num" title="${esc(r.l)}">${r.s}</th>`).join('')}<th>Reading</th></tr></thead><tbody>
   ${rows.map(r=>`<tr class="${r.level!=='stable'?'click':''}" ${r.level!=='stable'?`data-ewsvc="${esc(r.svc)}" tabindex="0"`:''}><td style="white-space:nowrap"><b>${esc(r.svc)}</b><div class="t-meta">${SVC_TIER[r.svc]}</div></td>
-    <td><span class="sla ${r.slaOk?'met':'breached'}">${r.res?r.sla+'%':'—'}</span></td><td><div class="clip" style="max-width:20ch" title="${esc(r.sym)}">${esc(r.sym||'—')}</div></td>
+    <td><span class="sla ${r.slaOk?'met':'breached'}">${r.res?r.sla+'%':'—'}</span></td><td><div class="clip" style="max-width:13ch" title="${esc(r.sym)}">${esc(r.sym||'—')}</div></td>
     ${EW_RULES.map(x=>`<td class="num"><span class="${r.hit[x.k]?'sla breached':'muted'}" style="white-space:nowrap">${ewFmt(x.k,r.v[x.k][0])} → ${ewFmt(x.k,r.v[x.k][1])}</span></td>`).join('')}
     <td>${ewLevel(r)}${r.rv&&r.rv.status!=='Flagged'?`<div class="t-meta">Review: ${esc(r.rv.status)}</div>`:''}</td></tr>`).join('')}</tbody></table></div></section>
   <section class="panel" id="ewRules"><div class="panel-head"><h2>The rules</h2><span class="muted">Deliberately simple and visible, so anyone can challenge them</span></div>
   <div class="list">${EW_RULES.map(r=>`<div class="li" style="cursor:default"><span class="tag">${r.l}</span><div style="min-width:0"><div class="t-title">${esc(r.rule)}</div><div class="t-meta">${esc(r.d)}</div></div></div>`).join('')}</div>
-  <div class="t-meta" style="margin-top:8px">One signal on its own is common. Three or more moving together, while the SLA still looks healthy, is flagged for a governance review. Two is a watch.</div></section>`;
+  <div class="t-meta" style="margin-top:8px">${EW_TWO} One signal alone may not justify intervention. Three or more together, while the SLA is met, suggest a developing stability risk that deserves investigation, so the service is flagged for a governance review. Two is a watch.</div></section>`;
 }
 
 /* ---------- the governance review ---------- */
@@ -111,7 +115,10 @@ function ewSync(r){
   const x=r.decision==='csi'?DB.csi.find(c=>c.created>=at&&c.service===r.service):DB.items.find(t=>t.type===(r.decision==='problem'?'PRB':'CHG')&&t.created>=at&&t.service===r.service);
   if(!x)return;r.action=x.id;if(!r.links.includes(x.id))r.links.push(x.id);r.status='Action taken';r.notes.push({t:Date.now(),who:'You (demo)',text:`Action taken: ${x.id} ${x.title}`});save();
 }
+/* Reviews saved in the browser before the stage was renamed. */
+function ewRename(r){if(r.status==="Outcome verified")r.status="Outcome reviewed"}
 function openEW(r){
+  ewRename(r);
   ewSync(r);const now=Date.now();const sy=ewSymptom(r.service,r.symptom,now);const st=r.status;const svc=r.service;
   const kes=[...new Set(sy.cur.concat(sy.prev).map(t=>t.ke).filter(Boolean))].map(get).filter(Boolean);
   const chgs=DB.items.filter(t=>t.type==='CHG'&&t.service===svc&&t.outcome&&t.planned>=now-EW_WIN*DAY-14*DAY&&t.planned<=now).sort((a,b)=>b.planned-a.planned);
@@ -123,7 +130,7 @@ function openEW(r){
   if(st==='Exposure assessed')acts.push('<button class="btn primary" data-ew="decide">Record decision</button>');
   if(st==='Decision made')acts.push(r.decision==='watch'?'<button class="btn primary" data-ew="watchset">Set the next review date</button>':`<button class="btn primary" data-ew="act">${dec[1]}</button>`);
   if(st==='Action taken')acts.push('<button class="btn primary" data-ew="verify">Record the outcome six weeks later</button>');
-  if(st==='Outcome verified')acts.push('<button class="btn primary" data-ew="lesson">Save the lesson as knowledge</button>');
+  if(st==='Outcome reviewed')acts.push('<button class="btn primary" data-ew="lesson">Save the lesson as knowledge</button>');
   if(st==='Closed')acts.push('<button class="btn" data-ew="reopen">Reopen the review</button>');
   const sigRow=x=>`<tr><td><b>${x.l}</b><div class="t-meta">Rule: ${esc(x.rule.charAt(0).toLowerCase()+x.rule.slice(1))}</div></td><td class="num">${ewFmt(x.k,sy.v[x.k][0])}</td><td class="num"><span class="sla ${sy.hit[x.k]?'breached':'met'}">${ewFmt(x.k,sy.v[x.k][1])}</span></td>${r.after?`<td class="num"><span class="sla met">${ewFmt(x.k,r.after[x.k])}</span></td>`:''}</tr>`;
   openDrawer(`<div class="dhead"><div><span class="eyebrow mono">${r.id} · Early warning review</span><h2>${esc(svc)}: ${esc(r.symptom.toLowerCase())}</h2><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="pill st-${st==='Closed'?'closed':st==='Flagged'?'new':'prog'}">${esc(st)}</span><span class="tag">${sy.n} of 4 signals</span>${r.exposure?`<span class="tag">Exposure: ${r.exposure}</span>`:''}</div></div><button class="x" data-close="1" aria-label="Close">×</button></div>
@@ -134,9 +141,10 @@ function openEW(r){
     <div class="field" style="margin-top:8px"><label for="ewExp">Exposure</label><select id="ewExp">${['High','Medium','Low'].map(x=>`<option ${x==='High'?'selected':''}>${x}</option>`).join('')}</select></div></div>`:''}
   ${st==='Exposure assessed'?`<div class="section" id="ewDecBox"><span class="eyebrow">Decide a proportionate response</span><div style="display:grid;gap:8px">${EW_DECIDE.map(([k,l,d])=>`<label class="check" style="align-items:flex-start"><input type="radio" name="ewdec" value="${k}" ${k==='problem'?'checked':''}> <span><b>${l}</b><span class="t-meta" style="display:block">${esc(d)}</span></span></label>`).join('')}</div>
     <div class="field" style="margin-top:8px"><label for="ewOwner">Accountable owner</label><select id="ewOwner">${EW_OWNERS.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div></div>`:''}
-  ${st==='Action taken'?`<div class="calc" id="ewWait"><span>Whether it worked only shows over time. The demo can’t wait six weeks, so the button records an <b>illustrative</b> result for the same four signals.</span></div>`:''}
-  <div class="section" id="ewSignals"><span class="eyebrow">Signals: “${esc(r.symptom)}”</span><div class="tablewrap"><table><thead><tr><th>Signal</th><th class="num">Before</th><th class="num">Last 4 wks</th>${r.after?'<th class="num">6 wks after</th>':''}</tr></thead><tbody>${EW_RULES.map(sigRow).join('')}</tbody></table></div>
-    <div class="t-meta" style="margin-top:6px">Incident SLA met on ${esc(svc)}: <b>${ewScan(now).find(x=>x.svc===svc).sla}%</b>. Every one of these incidents was resolved inside its SLA, so the SLA report shows nothing wrong.</div></div>
+  ${st==='Action taken'?`<div class="calc" id="ewWait"><span>Follow-up takes time. The demo can’t wait six weeks, so the button records <b>illustrative</b> readings of the same four signals. They are the same whatever was decided, and don’t measure the effect of the action.</span></div>`:''}
+  <div class="section" id="ewSignals"><span class="eyebrow">Signals: “${esc(r.symptom)}”</span><div class="tablewrap"><table><thead><tr><th>Signal</th><th class="num">Before</th><th class="num">Last 4 wks</th>${r.after?'<th class="num">6 wks after*</th>':''}</tr></thead><tbody>${EW_RULES.map(sigRow).join('')}</tbody></table></div>
+    <div class="t-meta" style="margin-top:6px">Incident SLA met on ${esc(svc)}: <b>${ewScan(now).find(x=>x.svc===svc).sla}%</b>. ${EW_TWO}</div>
+    ${r.after?`<div class="calc" id="ewAfter" style="margin-top:8px"><span>* ${EW_AFTER}${r.decision==='watch'?' '+EW_WATCHED:''}</span></div>`:''}</div>
   <div class="section" id="ewEvidence"><span class="eyebrow">Evidence to validate</span>
     <div class="t-meta" style="margin-bottom:6px">Related records the signals point to. A correlation is not a cause: a person checks them before anyone acts.</div>
     <div class="ewev"><h4>Incidents, last 4 weeks (${sy.cur.length})</h4><div class="links">${sy.cur.map(t=>`<button class="linkchip" data-open="${t.id}">${t.id}</button>`).join('')||'—'}</div>
@@ -152,7 +160,7 @@ document.addEventListener('click',e=>{
   const row=e.target.closest('[data-ewsvc]');if(row){openEW(ewGet(row.dataset.ewsvc));return}
   const b=e.target.closest('[data-ew]');if(!b)return;const r=get($('#drawer').dataset.id);if(!r||r.kind!=='EWR')return;
   const now=Date.now(),me='You (demo)',k=b.dataset.ew;const log=t=>r.notes.push({t:now,who:me,text:t});const to=s=>{r.status=s};
-  if(k==='valid'){to('Validated');log('Validated: the incidents share one symptom and one workaround, and the trend started after a recent change. Treated as a real pattern, not yet a proven cause');feed('SIGNAL',`${r.id} ${r.service}: early warning validated`,r.id)}
+  if(k==='valid'){to('Validated');log('Validated: the incidents share one symptom and one workaround, and the increase coincides with a recent change. Treated as a real pattern, not yet a proven cause');feed('SIGNAL',`${r.id} ${r.service}: early warning validated`,r.id)}
   else if(k==='noise'){to('Closed');log('Dismissed as noise: no action');feed('SIGNAL',`${r.id} ${r.service}: dismissed as noise`,r.id)}
   else if(k==='reopen'){to('Flagged');r.lesson=null;r.after=null;r.decision=null;r.action=null;r.exposure=null;log('Review reopened')}
   else if(k==='exposure'){r.exposure=($('#ewExp')||{}).value||'High';to('Exposure assessed');log(`Exposure assessed as ${r.exposure}: ${SVC_TIER[r.service]} service, ${fmtMoney(SVC_COST[r.service]||0)} an hour if it became an outage`)}
@@ -163,12 +171,12 @@ document.addEventListener('click',e=>{
     if(r.decision==='problem'){openDrawer(createForm('PRB',{title:`Investigate: rising ${r.symptom.toLowerCase()}`,service:r.service,priority:'P2',links:ids}));bindCreate();return}
     if(r.decision==='change'){openDrawer(createForm('CHG',{title:`Fix: ${r.symptom.toLowerCase()}`,service:r.service,changeType:'Normal',risk:'Medium',desc}));bindCreate();return}
     openDrawer(csiForm({title:`Reduce ${r.symptom.toLowerCase()}`,source:'Problem trend',service:r.service,value:'High',effort:'Medium',measure:`${r.symptom}: ${sy.cur.length} in 4 weeks → 2 in 4 weeks`}));updateCsiQuad();return}
-  else if(k==='verify'){r.after={repeat:2,mttr:1.6,wa:1,reopen:0};to('Outcome verified');log('Outcome six weeks later (illustrative): repeats 2, time to resolve 1.6 h, workaround used once, no reopens. All four signals are back within their rules: the action worked');feed('SIGNAL',`${r.id} ${r.service}: outcome verified, stability improved`,r.id)}
+  else if(k==='verify'){r.after={repeat:2,mttr:1.6,wa:1,reopen:0};to('Outcome reviewed');log('Outcome six weeks later (illustrative): repeats 2, time to resolve 1.6 h, workaround used once, no reopens. '+EW_AFTER+(r.decision==='watch'?' '+EW_WATCHED:''));feed('SIGNAL',`${r.id} ${r.service}: outcome reviewed, improved conditions (illustrative)`,r.id)}
   else if(k==='lesson'){DB.seq.KB=(DB.seq.KB||10500)+1;const sy=ewSymptom(r.service,r.symptom,now);const d=EW_DECIDE.find(x=>x[0]===r.decision);
     const kb={kind:'KB',id:'KB'+String(DB.seq.KB).padStart(7,'0'),title:`Early warning lesson: ${r.symptom.toLowerCase()} on ${r.service}`,category:'Lesson learned',audience:'IT staff',service:r.service,status:'Published',author:'You (demo)',updated:now,views:0,helpful:100,uses:0,steps:[],links:[r.id].concat(r.action?[r.action]:[]),
       issue:`${sy.n} of 4 leading signals moved together while the incident SLA was met: repeat incidents, time to resolve, workaround reuse and reopens.`,
-      env:`${r.service} (${SVC_TIER[r.service]}). Pattern started after a matching engine upgrade.`,
-      resolution:`Validated the pattern, assessed exposure as ${r.exposure}, chose to ${d[1].toLowerCase()} with ${r.owner} accountable. Six weeks later all four signals were back within their rules.`,
+      env:`${r.service} (${SVC_TIER[r.service]}).${r.service===EW_SVC?' The pattern coincided with a matching engine upgrade, which was not established as the cause.':''}`,
+      resolution:`Validated the pattern, assessed exposure as ${r.exposure}, chose to ${d[1].toLowerCase()} with ${r.owner} accountable. ${EW_AFTER}${r.decision==='watch'?' '+EW_WATCHED:''}`,
       cause:'Use this next time the same signals line up: check recent changes first, and prefer finding the cause over adding more workarounds.'};
     DB.kb.push(kb);IDX.set(kb.id,kb);r.lesson=kb.id;r.links.push(kb.id);to('Closed');log(`Lesson kept as knowledge article ${kb.id}`);feed('KB',`${kb.id} published: ${kb.title}`,kb.id)}
   ewRefresh(r);toast(`${r.id} updated`);

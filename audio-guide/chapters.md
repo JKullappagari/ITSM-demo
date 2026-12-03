@@ -1,6 +1,6 @@
 # Meridian audio guide: chapters
 
-`meridian-audio-guide.mp3` (30 min 36 s, 14.0 MB). Narrated with Kokoro, an open-weight text-to-speech model (voice: af_heart). The narration text is in `script.md`.
+`meridian-audio-guide.mp3` (30 min 58 s, 14.2 MB). Narrated with Kokoro, an open-weight text-to-speech model (voice: af_heart). The narration text is in `script.md`.
 
 | Starts at | Part |
 | --- | --- |
@@ -17,6 +17,6 @@
 | 15:56 | 10. The client platform |
 | 19:00 | 11. AI governance |
 | 22:01 | 12. Early warning |
-| 25:10 | 13. Improvement, processes and reports |
-| 26:41 | 14. How the modules affect each other |
-| 28:59 | 15. Tips for your first visit |
+| 25:32 | 13. Improvement, processes and reports |
+| 27:03 | 14. How the modules affect each other |
+| 29:21 | 15. Tips for your first visit |

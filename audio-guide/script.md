@@ -152,19 +152,19 @@ In the demo, the password reset agent shows both. Its latest version was deploye
 
 Early warning is a tab in Management reports. It deals with a situation every service owner knows: the S L A report is green, yet the service is getting harder to keep running.
 
-The governance concept behind this part of the demo was contributed by Otis Louis. Most organisations already have incident, problem, change and known error management. The opportunity is to connect them, so that early signs of deterioration are recognised and acted on, before they become a disruption or an S L A breach.
+Otis Louis made a conceptual contribution to this part of the demo: the preventive governance approach it demonstrates. Most organisations already have incident, problem, change and known error management. The opportunity is to connect them, so that emerging deterioration is recognised, and someone accountable decides what to do about it.
 
 For each service, the tab compares the last four weeks with the four weeks before. It looks at four leading signals for the most worrying symptom on that service. Repeat incidents: the same fault coming back more often. Time to resolve: fixes taking longer. Workaround reuse: the desk applying the same known error workaround again and again, instead of a permanent fix. And reopened incidents: tickets closed, then opened again.
 
-Each signal has a simple rule that anyone can read and challenge. One signal on its own is common. When three or more move the wrong way together, while the S L A is still met, the service is flagged: S L A met, stability at risk. Please note that this is an illustration on demo data. It is not a predictive model, and a signal is a reason to look, not proof of a cause.
+Each signal has a simple rule that anyone can read and challenge. The S L A target and the signal rules are two different thresholds, so a service can meet its S L A while several rules are triggered. One signal alone may not justify intervention. Three or more together suggest a developing stability risk that deserves investigation, so the service is flagged: S L A met, stability at risk. Please note that this is an illustration on demo data. It is not a predictive model, and a signal is a reason to look, not proof of a cause.
 
 In the demo, Trade Matching is flagged. Nearly all of its incidents met their S L A. But one fault, confirmations stuck in the matching retry queue, came back eight times instead of three. The average fix went from about two hours to more than three. The workaround was used every time, and two incidents were reopened.
 
-Click the service to open an early warning review. It follows a governance lifecycle: Flagged, Validated, Exposure assessed, Decision made, Action taken, Outcome verified, and Lesson kept.
+Click the service to open an early warning review. It follows a governance lifecycle: Flagged, Validated, Exposure assessed, Decision made, Action taken, Outcome reviewed, and Lesson kept.
 
 First, a person checks the evidence: the incidents, the known error in use, recent changes such as a matching engine upgrade three weeks earlier, and past major incidents. Correlation is not cause, so you either confirm a real pattern, or dismiss it as noise. Next, you assess the business exposure: the service tier, and what an outage would cost an hour. Then you decide on a proportionate response, and name an accountable owner. The options are to keep watching, raise a problem, raise a change, or log an improvement, and each one shows its trade-off. You take the action, and the review links to it.
 
-Later, you check whether it worked, by looking at the same four signals again. Finally, you keep the lesson as a knowledge article, so the next team facing the same pattern can decide faster. The point is to govern the conditions that produce the results, not only the results themselves.
+Later, you review the outcome, by looking at the same four signals again. The illustrative follow-up shows improved conditions. In a real environment, further assessment would be required to establish whether the intervention contributed to that improvement. Finally, you keep the lesson as a knowledge article, so the learning can inform future decisions. The point is to govern the conditions that produce the results, not only the results themselves.
 
 ## Improvement, processes and reports
 
